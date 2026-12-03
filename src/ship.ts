@@ -120,8 +120,6 @@ export function createShip(): Ship {
   bellyLight.position.set(0, -1.4, 0);
   group.add(bellyLight);
 
-  group.scale.setScalar(0.001);
-
   let bobPhase = 0;
 
   return {

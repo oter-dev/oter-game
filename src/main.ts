@@ -1,17 +1,34 @@
 import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import './style.css';
 import { createScene } from './scene';
 import { createSun, createAsteroidBelt, createGasGiant, createTargetPlanet, createHubObjects, type HubObjects } from './planets';
 import { createShip } from './ship';
 import { initScroll, createScrollRuntime, type ScrollRuntime } from './scrollAnimation';
 
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+window.scrollTo(0, 0);
+
 const canvas = document.getElementById('webgl') as HTMLCanvasElement;
 const app = createScene(canvas);
+
+const controls = new OrbitControls(app.camera, app.renderer.domElement);
+controls.target.set(0, 0, 14);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.55;
+controls.minDistance = 7;
+controls.maxDistance = 40;
 
 const sun = createSun();
 app.scene.add(sun.group);
 
 const ship = createShip();
+ship.group.rotation.set(0, 0, 0);
 app.scene.add(ship.group);
 
 const belt = createAsteroidBelt(new THREE.Vector3(0, 0, -330));
@@ -34,10 +51,11 @@ const ui = {
   stageCaption: document.getElementById('stage-caption')!,
   stageText: document.getElementById('stage-text')!,
   flash: document.getElementById('flash')!,
-  tooltip: document.getElementById('tooltip')!
+  tooltip: document.getElementById('tooltip')!,
+  boot: document.getElementById('boot')!
 };
 
-const runtime: ScrollRuntime = createScrollRuntime({ app, sun, belt, giant, planet, ship, ui });
+const runtime: ScrollRuntime = createScrollRuntime({ app, controls, sun, belt, giant, planet, ship, ui });
 initScroll(runtime.state);
 
 /* ------------------------------------------------------------------ */
@@ -47,7 +65,6 @@ initScroll(runtime.state);
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2(-10, -10);
 let hovered: number = -1;
-let hoverEnabled = false;
 
 window.addEventListener('pointermove', (e: PointerEvent) => {
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -55,11 +72,14 @@ window.addEventListener('pointermove', (e: PointerEvent) => {
   ui.tooltip.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -160%)`;
 });
 
+canvas.addEventListener('pointerdown', () => canvas.classList.add('dragging'));
+window.addEventListener('pointerup', () => canvas.classList.remove('dragging'));
+
 function updateHover(dt: number, progress: number): void {
-  hoverEnabled = progress > 0.8;
+  const hoverEnabled = progress > 0.8;
   let newHovered = -1;
 
-  if (hoverEnabled) {
+  if (hoverEnabled && !controls.enabled) {
     raycaster.setFromCamera(pointer, app.camera);
     const hits = raycaster.intersectObjects(
       hub.objects.map((o) => o.mesh),
@@ -92,6 +112,8 @@ function updateHover(dt: number, progress: number): void {
 /* ------------------------------------------------------------------ */
 
 const clock = new THREE.Clock();
+let frameCount = 0;
+let booted = false;
 
 function tick(): void {
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -104,6 +126,14 @@ function tick(): void {
   app.nebulaMaterial.uniforms.uTime.value = time;
 
   app.render();
+
+  frameCount++;
+  if (!booted && frameCount > 4) {
+    booted = true;
+    ui.boot.classList.add('hidden');
+    window.setTimeout(() => ui.boot.remove(), 1200);
+  }
+
   requestAnimationFrame(tick);
 }
 

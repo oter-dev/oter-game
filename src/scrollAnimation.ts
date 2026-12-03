@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { SceneApp } from './scene';
 import type { Sun, AsteroidBelt, GasGiant, TargetPlanet } from './planets';
 import type { Ship } from './ship';
@@ -43,9 +44,9 @@ interface Key {
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 const KEYS: Key[] = [
-  { p: 0.0,  ship: v(0, -34, 14),    cam: v(7, 5, 30),     tgt: v(-4, -6, -40) },
-  { p: 0.07, ship: v(0, -30, 14),    cam: v(2, 3, 34),     tgt: v(0, -8, -30) },
-  { p: 0.15, ship: v(0, -12, 14),    cam: v(0, 3, 30),     tgt: v(0, -12, 14) },
+  { p: 0.0,  ship: v(0, 0, 14),      cam: v(7, 5, 30),     tgt: v(-4, -6, -40) },
+  { p: 0.07, ship: v(0, 0, 14),      cam: v(2, 3, 34),     tgt: v(0, -8, -30) },
+  { p: 0.15, ship: v(0, 0, 14),      cam: v(0, 3, 30),     tgt: v(0, -12, 14) },
   { p: 0.26, ship: v(0, 0, 14),      cam: v(0, 4, 28),     tgt: v(0, 0, 6) },
   { p: 0.33, ship: v(0, 2, -70),     cam: v(0, 5.5, -50),  tgt: v(0, 2, -100) },
   { p: 0.4,  ship: v(0, 2, -210),    cam: v(0, 5, -190),   tgt: v(0, 2, -240) },
@@ -157,6 +158,7 @@ function createWarp(): WarpFX {
 
 export interface World {
   app: SceneApp;
+  controls: OrbitControls;
   sun: Sun;
   belt: AsteroidBelt;
   giant: GasGiant;
@@ -200,6 +202,7 @@ export function createScrollRuntime(world: World): ScrollRuntime {
     const u = progressToU(p);
     shipCurve.getPoint(u, shipPos);
     shipCurve.getTangent(u, tangent);
+    const hasTangent = tangent.lengthSq() > 1e-6;
     if (firstFrame) prevShipPos.copy(shipPos);
 
     const speed = prevShipPos.distanceTo(shipPos) / Math.max(dt, 1e-4);
@@ -210,23 +213,30 @@ export function createScrollRuntime(world: World): ScrollRuntime {
     shipGroup.position.copy(shipPos);
     shipGroup.position.y += world.ship.group.userData.bobY ?? 0;
 
-    if (p < 0.78) {
+    if (p < 0.78 && hasTangent) {
       lookTarget.copy(shipPos).sub(tangent);
       shipGroup.lookAt(lookTarget);
-    } else {
+    } else if (p >= 0.78) {
       shipGroup.quaternion.slerp(levelQuat, Math.min(1, dt * 2.2));
     }
-
-    const shipScale = smoothstep(0.12, 0.2, p);
-    shipGroup.scale.setScalar(Math.max(0.001, shipScale));
 
     const thrust = p > 0.28 && p < 0.62 ? Math.max(0.35, speedNorm) : speedNorm * 0.4;
     const landed = p > 0.84;
     world.ship.update(time, dt, thrust, landed);
 
     /* --- camera --- */
+    const orbitActive = p < 0.02;
+    world.controls.enabled = orbitActive;
+    if (orbitActive) world.controls.update();
+
     camCurve.getPoint(u, camPos);
     tgtCurve.getPoint(u, camTgt);
+
+    const warm = 1 - smoothstep(0.0, 0.08, p);
+    if (warm > 0.001) {
+      camPos.lerp(world.app.camera.position, warm);
+      camTgt.lerp(world.controls.target, warm);
+    }
 
     const shakeAmp =
       smoothstep(0.63, 0.72, p) * (1 - smoothstep(0.78, 0.86, p)) * 1.1
