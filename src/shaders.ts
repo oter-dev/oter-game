@@ -142,10 +142,10 @@ void main(){
   if(!gl_FrontFacing) nrm = -nrm;
   float fresnel = pow(1.0 - abs(dot(nrm, viewDir)), 2.2);
 
-  float heat = 1.9 + t * 2.4 + fresnel * 3.2;
+  float heat = 1.05 + t * 1.35 + fresnel * 1.7;
   color *= heat;
 
-  color = mix(color, vec3(2.6, 1.35, 0.45), vTunnel * 0.75);
+  color = mix(color, vec3(1.7, 0.95, 0.35), vTunnel * 0.6);
 
   gl_FragColor = vec4(color, 1.0);
 }
@@ -351,7 +351,7 @@ void main(){
 
   vec3 viewDir = normalize(uCamPos - vWorldPos);
   float fresnel = pow(1.0 - max(dot(nrm, viewDir), 0.0), 2.6);
-  col += vec3(0.95, 0.62, 0.3) * fresnel * 1.4;
+  col += vec3(0.95, 0.62, 0.3) * fresnel * 0.75;
 
   gl_FragColor = vec4(col, 1.0);
 }

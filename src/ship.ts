@@ -55,7 +55,7 @@ export function createShip(): Ship {
     new THREE.MeshStandardMaterial({
       color: 0x63f5ff,
       emissive: 0x63f5ff,
-      emissiveIntensity: 2.6,
+      emissiveIntensity: 1.6,
       metalness: 0.4,
       roughness: 0.3
     })
@@ -85,7 +85,7 @@ export function createShip(): Ship {
   const engineMat = new THREE.MeshStandardMaterial({
     color: 0x66ffe0,
     emissive: 0x2ef2c8,
-    emissiveIntensity: 3.4,
+    emissiveIntensity: 2.2,
     roughness: 0.25
   });
   const engines = new THREE.Group();
@@ -95,7 +95,7 @@ export function createShip(): Ship {
     engine.position.set(Math.cos(a) * 1.55, -0.92, Math.sin(a) * 1.55);
     engines.add(engine);
 
-    const glow = new THREE.PointLight(0x2ef2c8, 6, 14, 1.6);
+    const glow = new THREE.PointLight(0x2ef2c8, 4, 12, 1.6);
     glow.position.copy(engine.position).add(new THREE.Vector3(0, -0.5, 0));
     engines.add(glow);
   }
@@ -104,7 +104,7 @@ export function createShip(): Ship {
   const headlightMat = new THREE.MeshStandardMaterial({
     color: 0xfff6d8,
     emissive: 0xfff1b8,
-    emissiveIntensity: 3.8,
+    emissiveIntensity: 2.2,
     roughness: 0.2
   });
   for (const sx of [-1, 1]) {
@@ -112,11 +112,11 @@ export function createShip(): Ship {
     lamp.position.set(sx * 1.05, 0.1, -2.42);
     group.add(lamp);
   }
-  const headBeam = new THREE.PointLight(0xfff1b8, 4, 20, 1.4);
+  const headBeam = new THREE.PointLight(0xfff1b8, 3, 16, 1.4);
   headBeam.position.set(0, 0, -3.4);
   group.add(headBeam);
 
-  const bellyLight = new THREE.PointLight(0x2ef2c8, 8, 18, 1.5);
+  const bellyLight = new THREE.PointLight(0x2ef2c8, 5, 14, 1.5);
   bellyLight.position.set(0, -1.4, 0);
   group.add(bellyLight);
 
@@ -135,9 +135,9 @@ export function createShip(): Ship {
       group.rotation.z += (targetRoll - group.rotation.z) * Math.min(1, dt * 4);
       group.rotation.x += (targetPitch - group.rotation.x) * Math.min(1, dt * 4);
 
-      const pulse = 3.0 + Math.sin(time * 9.0) * 0.5 + thrust * 5.0;
+      const pulse = 1.8 + Math.sin(time * 9.0) * 0.3 + thrust * 3.0;
       engineMat.emissiveIntensity = pulse;
-      rim.material.emissiveIntensity = 2.4 + Math.sin(time * 3.1) * 0.4 + thrust * 2.5;
+      rim.material.emissiveIntensity = 1.4 + Math.sin(time * 3.1) * 0.25 + thrust * 1.8;
       engines.scale.setScalar(1 + thrust * 0.25 + Math.sin(time * 14.0) * 0.03 * (0.3 + thrust));
     }
   };

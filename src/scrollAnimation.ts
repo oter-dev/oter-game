@@ -52,6 +52,7 @@ const KEYS: Key[] = [
   { p: 0.4,  ship: v(0, 2, -210),    cam: v(0, 5, -190),   tgt: v(0, 2, -240) },
   { p: 0.47, ship: v(6, 4, -330),    cam: v(17, 9, -312),  tgt: v(-2, 3, -355) },
   { p: 0.55, ship: v(44, 10, -700),  cam: v(64, 16, -679), tgt: v(-60, 25, -720) },
+  { p: 0.59, ship: v(26, 16, -860),  cam: v(48, 22, -835), tgt: v(150, 55, -980) },
   { p: 0.62, ship: v(0, 26, -1120),  cam: v(12, 30, -1098),tgt: v(0, 42, -1450) },
   { p: 0.72, ship: v(0, 62, -1440),  cam: v(8, 66, -1419), tgt: v(0, 74, -1492) },
   { p: 0.8,  ship: v(0, 82, -1492),  cam: v(12, 88, -1472),tgt: v(0, 86, -1502) },
@@ -263,10 +264,10 @@ export function createScrollRuntime(world: World): ScrollRuntime {
     world.ui.flash.style.opacity = String(Math.min(1, flash * 1.15));
 
     world.app.bloom.strength =
-      THREE.MathUtils.lerp(2.4, 0.95, smoothstep(0.25, 0.45, p)) + flash * 1.6;
+      THREE.MathUtils.lerp(1.15, 0.55, smoothstep(0.25, 0.45, p)) + flash * 1.2;
 
     world.app.sunLight.intensity =
-      THREE.MathUtils.lerp(26, 2, smoothstep(0.3, 0.5, p)) + flash * 20;
+      THREE.MathUtils.lerp(12, 1.5, smoothstep(0.3, 0.5, p)) + flash * 12;
 
     const warpOpacity =
       speedNorm * (1 - smoothstep(0.58, 0.68, p)) * smoothstep(0.3, 0.36, p);

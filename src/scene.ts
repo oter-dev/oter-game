@@ -34,10 +34,10 @@ export function createScene(canvas: HTMLCanvasElement): SceneApp {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.88;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x01010a);
+  scene.background = new THREE.Color(0x010109);
 
   const camera = new THREE.PerspectiveCamera(
     62,
@@ -50,7 +50,7 @@ export function createScene(canvas: HTMLCanvasElement): SceneApp {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envMap = pmrem.fromScene(new RoomEnvironment(), 0.06).texture;
   scene.environment = envMap;
-  scene.environmentIntensity = 0.35;
+  scene.environmentIntensity = 0.55;
   pmrem.dispose();
 
   const nebulaMaterial = createNebula();
@@ -58,8 +58,18 @@ export function createScene(canvas: HTMLCanvasElement): SceneApp {
 
   const starMaterial = createStarfield(scene);
 
-  const ambient = new THREE.AmbientLight(0x334466, 0.35);
+  const ambient = new THREE.AmbientLight(0x3a4a66, 0.5);
   scene.add(ambient);
+
+  const rimLight = new THREE.DirectionalLight(0x7fb8ff, 1.4);
+  rimLight.position.set(240, 180, -1500);
+  rimLight.target.position.set(0, 0, -700);
+  scene.add(rimLight);
+  scene.add(rimLight.target);
+
+  const magentaFill = new THREE.PointLight(0xff5ce1, 4, 0, 0);
+  magentaFill.position.set(-260, 120, -900);
+  scene.add(magentaFill);
 
   const keyLight = new THREE.DirectionalLight(0xfff3e0, 3.2);
   keyLight.position.set(260, 520, 900);
@@ -71,7 +81,7 @@ export function createScene(canvas: HTMLCanvasElement): SceneApp {
   fillLight.position.set(-500, 100, 400);
   scene.add(fillLight);
 
-  const sunLight = new THREE.PointLight(0xffa843, 26, 0, 0);
+  const sunLight = new THREE.PointLight(0xffa843, 12, 0, 0);
   sunLight.position.set(0, 0, 40);
   scene.add(sunLight);
 
@@ -81,9 +91,9 @@ export function createScene(canvas: HTMLCanvasElement): SceneApp {
 
   const bloom = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth, window.innerHeight),
-    2.2,
-    0.75,
-    0.12
+    1.0,
+    0.6,
+    0.32
   );
   composer.addPass(bloom);
   composer.addPass(new OutputPass());

@@ -4,6 +4,9 @@ import './style.css';
 import { createScene } from './scene';
 import { createSun, createAsteroidBelt, createGasGiant, createTargetPlanet, createHubObjects, type HubObjects } from './planets';
 import { createShip } from './ship';
+import { createStatue } from './statue';
+import { createAuraDrone } from './companion';
+import { createMiniGame, type MiniGame } from './miniGame';
 import { initScroll, createScrollRuntime, type ScrollRuntime } from './scrollAnimation';
 
 if ('scrollRestoration' in history) {
@@ -31,11 +34,17 @@ const ship = createShip();
 ship.group.rotation.set(0, 0, 0);
 app.scene.add(ship.group);
 
+const drone = createAuraDrone();
+ship.group.add(drone.group);
+
 const belt = createAsteroidBelt(new THREE.Vector3(0, 0, -330));
 app.scene.add(belt.group);
 
 const giant = createGasGiant(new THREE.Vector3(-180, 40, -700), 90);
 app.scene.add(giant.group);
+
+const statue = createStatue(new THREE.Vector3(170, 45, -1000));
+app.scene.add(statue.group);
 
 const PLANET_CENTER = new THREE.Vector3(0, 40, -1500);
 const PLANET_RADIUS = 50;
@@ -52,19 +61,34 @@ const ui = {
   stageText: document.getElementById('stage-text')!,
   flash: document.getElementById('flash')!,
   tooltip: document.getElementById('tooltip')!,
-  boot: document.getElementById('boot')!
+  boot: document.getElementById('boot')!,
+  gameHud: document.getElementById('game-hud')!,
+  scoreVal: document.getElementById('score-val')!,
+  timeVal: document.getElementById('time-val')!,
+  gameOver: document.getElementById('game-over')!,
+  finalVal: document.getElementById('final-val')!,
+  crosshair: document.getElementById('crosshair')!
 };
+
+function getLaserOrigin(): THREE.Vector3 {
+  return ship.group.localToWorld(new THREE.Vector3(0, 0.1, -2.6));
+}
+
+const miniGame: MiniGame = createMiniGame(app, getLaserOrigin);
 
 const runtime: ScrollRuntime = createScrollRuntime({ app, controls, sun, belt, giant, planet, ship, ui });
 initScroll(runtime.state);
 
 /* ------------------------------------------------------------------ */
-/*  Mini-game placeholder hover                                        */
+/*  Mini-game placeholder hover + launch                               */
 /* ------------------------------------------------------------------ */
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2(-10, -10);
+const prevPointer = new THREE.Vector2(0, 0);
+let pointerSpeed = 0;
 let hovered: number = -1;
+let gameWasActive = false;
 
 window.addEventListener('pointermove', (e: PointerEvent) => {
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -75,8 +99,30 @@ window.addEventListener('pointermove', (e: PointerEvent) => {
 canvas.addEventListener('pointerdown', () => canvas.classList.add('dragging'));
 window.addEventListener('pointerup', () => canvas.classList.remove('dragging'));
 
+window.addEventListener('click', () => {
+  if (miniGame.active) {
+    miniGame.shoot(pointer.x, pointer.y);
+    return;
+  }
+  if (hovered === 0 && runtime.state.progress > 0.8) {
+    miniGame.start();
+  }
+});
+
+window.addEventListener('keydown', (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && miniGame.active) {
+    miniGame.stop();
+  }
+});
+
+function setGameHud(on: boolean): void {
+  ui.gameHud.classList.toggle('active', on);
+  ui.crosshair.classList.toggle('active', on);
+  document.body.classList.toggle('playing', on);
+}
+
 function updateHover(dt: number, progress: number): void {
-  const hoverEnabled = progress > 0.8;
+  const hoverEnabled = progress > 0.8 && !miniGame.active;
   let newHovered = -1;
 
   if (hoverEnabled && !controls.enabled) {
@@ -119,8 +165,33 @@ function tick(): void {
   const dt = Math.min(clock.getDelta(), 0.05);
   const time = clock.elapsedTime;
 
+  pointerSpeed = prevPointer.distanceTo(pointer) / Math.max(dt, 1e-4);
+  prevPointer.copy(pointer);
+
   runtime.update(time, dt);
   updateHover(dt, runtime.state.progress);
+
+  statue.update(time, dt);
+  drone.update(time, dt, pointer, pointerSpeed);
+  miniGame.update(time, dt);
+
+  if (miniGame.active && !gameWasActive) {
+    gameWasActive = true;
+    setGameHud(true);
+    ui.gameOver.classList.remove('visible');
+  } else if (!miniGame.active && gameWasActive) {
+    gameWasActive = false;
+    ui.finalVal.textContent = String(miniGame.score);
+    ui.gameOver.classList.add('visible');
+    window.setTimeout(() => ui.gameOver.classList.remove('visible'), 2200);
+    miniGame.stop();
+    setGameHud(false);
+  }
+
+  if (miniGame.active) {
+    ui.scoreVal.textContent = String(miniGame.score);
+    ui.timeVal.textContent = String(Math.ceil(miniGame.timeLeft));
+  }
 
   app.starMaterial.uniforms.uTime.value = time;
   app.nebulaMaterial.uniforms.uTime.value = time;

@@ -238,7 +238,7 @@ export function createSun(): Sun {
       uColor: { value: new THREE.Color(0xff7a1e) },
       uCamPos: sharedCamPos(),
       uPower: { value: 3.2 },
-      uStrength: { value: 3.4 }
+      uStrength: { value: 1.7 }
     },
     side: THREE.BackSide,
     transparent: true,
@@ -253,7 +253,7 @@ export function createSun(): Sun {
     uColor: { value: new THREE.Color(0xffc46b) },
     uCamPos: sharedCamPos(),
     uPower: { value: 2.4 },
-    uStrength: { value: 1.6 }
+    uStrength: { value: 0.9 }
   };
   group.add(new THREE.Mesh(new THREE.SphereGeometry(63, 48, 32), innerGlowMat));
 
@@ -417,7 +417,7 @@ export function createGasGiant(center: THREE.Vector3, radius: number): GasGiant 
       uColor: { value: new THREE.Color(0xffb469) },
       uCamPos: sharedCamPos(),
       uPower: { value: 2.8 },
-      uStrength: { value: 1.5 }
+      uStrength: { value: 0.9 }
     },
     side: THREE.BackSide,
     transparent: true,
@@ -488,7 +488,7 @@ export function createTargetPlanet(center: THREE.Vector3, radius: number): Targe
       uColor: { value: new THREE.Color(0x4d9fff) },
       uCamPos: sharedCamPos(),
       uPower: { value: 3.0 },
-      uStrength: { value: 2.1 }
+      uStrength: { value: 1.2 }
     },
     side: THREE.BackSide,
     transparent: true,
@@ -546,7 +546,7 @@ export function createHubObjects(
     new THREE.CapsuleGeometry(radius * 0.045, radius * 0.07, 8, 24)
   ];
   const labels = [
-    'МИНИ-ИГРА 1 — В РАЗРАБОТКЕ',
+    'МИНИ-ИГРА 1 — ASTEROID BLASTER · КЛИКНИ',
     'МИНИ-ИГРА 2 — В РАЗРАБОТКЕ',
     'МИНИ-ИГРА 3 — В РАЗРАБОТКЕ'
   ];
