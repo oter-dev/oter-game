@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="OTER — интергалактическое 3D-приключение" />
+    <title>OTER — Intergalactic Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="scroll-space"></div>
+    <canvas id="webgl"></canvas>
+
+    <div id="ui">
+      <div id="title-wrap">
+        <div class="title-aura"></div>
+        <h1 id="title">TITLE</h1>
+        <p id="subtitle">INTERGALACTIC&nbsp;EXPERIENCE</p>
+      </div>
+
+      <div id="scroll-hint">
+        <span class="mouse"><span class="wheel"></span></span>
+        <span class="hint-label">SCROLL</span>
+      </div>
+
+      <div id="stage-caption"><span id="stage-text"></span></div>
+
+      <div id="tooltip"></div>
+      <div id="flash"></div>
+      <div id="vignette"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
